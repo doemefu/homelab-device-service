@@ -30,6 +30,9 @@
 - Security regression test: access tokens with header `typ: at+jwt` get 401 on `GET /devices` and `POST /devices/{id}/control`, verified against the auto-configured JWT decoder with a test-served JWKS (gate G5 of doemefu/homelab#168, #88)
 - OpenAPI / Swagger UI documentation
 
+### Changed
+- Spring Boot 4.1.2 → 4.2.0 (Dependabot); springdoc-openapi 3.2.1.
+
 ### Security
 - Read authorization and audience (#124, #81): `GET` on `/devices/**` and `/schedules/**` now needs role `ADMIN` like every other method (`403` otherwise); STOMP `CONNECT` needs role `ADMIN` as well (session closed with a STOMP `ERROR`). The JWT decoder validates `aud` = `furchert-ch` (`spring.security.oauth2.resourceserver.jwt.audiences`, interim until doemefu/homelab-auth-service#101); tokens issued to other clients get `401`. Breaking: client_credentials tokens (devices, services) and USER tokens can no longer read via REST or WebSocket, and Swagger UI's own login cannot call the API.
 - The one-time device `clientSecret` is redacted from the `toString()` of the DTOs that carry it (#62).
