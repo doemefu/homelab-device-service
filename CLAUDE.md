@@ -40,10 +40,10 @@ Part of the homelab IoT ecosystem alongside auth-service (OIDC IdP, issues the J
 | Component | Version |
 |-----------|---------|
 | Java | 25 |
-| Spring Boot | 4.1.2 |
+| Spring Boot | 4.2.0 |
 | Eclipse Paho MQTT | 1.2.5 |
 | influxdb-client-java | 8.0.0 |
-| springdoc-openapi | 3.1.1 |
+| springdoc-openapi | 3.2.1 |
 | Testcontainers | 1.21.4 (core `testcontainers` artifact: 2.0.5) |
 | Base image | `eclipse-temurin:25-jre-alpine@sha256:56f273059de6b13a6b49fe0ded691ed2d0399bbee76156a8f2d385f7524a3d43` (build: `25-jdk-alpine@sha256:425f0b733cb23843bd78dbe5552513976d0cf12b9722752c48a5161cf5cd2f32`), Temurin 25.0.5+8 |
 
