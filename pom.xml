@@ -36,15 +36,11 @@
 	<dependencyManagement>
 		<dependencies>
 			<!-- Test scope only, via WireMock: 3.13.3 still declares handlebars 4.3.1, patched since 4.5.2
-			     (GHSA-r4gv-qr8j-p3pg). Remove both once WireMock brings 4.5.2 or later. -->
+			     (GHSA-r4gv-qr8j-p3pg). Leave handlebars-helpers at WireMock's version: from 4.4.0 on its classes
+			     are in another package and WireMock does not start. Remove once WireMock brings 4.5.2 or later. -->
 			<dependency>
 				<groupId>com.github.jknack</groupId>
 				<artifactId>handlebars</artifactId>
-				<version>4.5.8</version>
-			</dependency>
-			<dependency>
-				<groupId>com.github.jknack</groupId>
-				<artifactId>handlebars-helpers</artifactId>
 				<version>4.5.8</version>
 			</dependency>
 		</dependencies>
