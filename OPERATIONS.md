@@ -207,9 +207,11 @@ Every method other than GET under `/devices/**` (device control, registration, d
    `404` (no local row to delete) and does **not** clear it — reconcile
    directly via the auth-service admin API, then re-register:
    ```bash
-   # cluster-internal; needs an ADMIN token or clients:admin scope
+   # Needs an ADMIN token or clients:admin scope. Port-forward from the operator's machine: a
+   # NetworkPolicy admits only auth-service's known callers, so other pods cannot reach it.
+   kubectl -n apps port-forward svc/auth-service 18080:8080   # keep it running, second terminal:
    curl -X DELETE -H "Authorization: Bearer <admin-access-token>" \
-     http://auth-service.apps.svc.cluster.local:8080/api/v1/clients/<name>
+     http://localhost:18080/api/v1/clients/<name>
    ```
 3. `5xx` with a compensation log line:
    ```bash
