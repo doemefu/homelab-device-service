@@ -208,13 +208,6 @@
 			<version>4.4.5</version>
 			<scope>test</scope>
 		</dependency>
-
-		<!-- Sentry error tracking (Spring Boot 4 compatible artifact) -->
-		<dependency>
-			<groupId>io.sentry</groupId>
-			<artifactId>sentry-spring-boot-4</artifactId>
-			<version>8.68.0</version>
-		</dependency>
 	</dependencies>
 
 	<build>

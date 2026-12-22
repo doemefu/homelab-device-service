@@ -187,7 +187,7 @@ public class MqttClientService implements MqttCallbackExtended {
             }
             Duration delay = retryDelay(attempt);
             if (attempt == 1) {
-                // ERROR once per outage (a Sentry event); the retries below log at WARN.
+                // ERROR once per outage; the retries below log at WARN.
                 log.error("Failed to connect to MQTT broker: {}; retrying in {} ms",
                         e, delay.toMillis(), e);
             } else {

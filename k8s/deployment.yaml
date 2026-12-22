@@ -42,7 +42,7 @@ spec:
       containers:
         - name: device-service
           # Image tag is managed by Flux CD image automation.
-          image: ghcr.io/doemefu/homelab-device-service:main-20261212T120202 # {"$imagepolicy": "flux-system:device-service"}
+          image: ghcr.io/doemefu/homelab-device-service:main-20261222T081053 # {"$imagepolicy": "flux-system:device-service"}
           securityContext:
             allowPrivilegeEscalation: false
             readOnlyRootFilesystem: true
@@ -90,14 +90,6 @@ spec:
                 secretKeyRef:
                   name: device-service-secrets
                   key: device-service-client-secret
-            - name: SENTRY_DSN
-              valueFrom:
-                secretKeyRef:
-                  name: sentry-dsn
-                  key: dsn
-                  optional: true
-            - name: SENTRY_ENVIRONMENT
-              value: "production"
           # 60 x 5 s = 300 s startup budget: Spring Boot start takes 65-95 s at 1 CPU on mba1 and >150 s at 0.5 CPU on the 4-core node; keep >= 2x margin (see #60).
           startupProbe:
             httpGet:
