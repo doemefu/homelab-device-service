@@ -34,6 +34,7 @@
 - Spring Boot 4.1.2 → 4.2.0 (Dependabot); springdoc-openapi 3.2.1.
 
 ### Security
+- Embedded Tomcat 11.0.30 instead of the 11.0.27 that Spring Boot 4.2.0 manages (CVE-2026-118028). Test dependencies: `wiremock-spring-boot` 4.4.5 (WireMock 3.13.3, guava 33.8.0-jre) and handlebars 4.5.8 (core only).
 - Read authorization and audience (#124, #81): `GET` on `/devices/**` and `/schedules/**` now needs role `ADMIN` like every other method (`403` otherwise); STOMP `CONNECT` needs role `ADMIN` as well (session closed with a STOMP `ERROR`). The JWT decoder validates `aud` = `furchert-ch` (`spring.security.oauth2.resourceserver.jwt.audiences`, interim until doemefu/homelab-auth-service#101); tokens issued to other clients get `401`. Breaking: client_credentials tokens (devices, services) and USER tokens can no longer read via REST or WebSocket, and Swagger UI's own login cannot call the API.
 - The one-time device `clientSecret` is redacted from the `toString()` of the DTOs that carry it (#62).
 - JWT validation (#81, interim): the `iss` claim must be `https://auth.furchert.ch` (`JWT_ISSUER`), and ID tokens (claim `azp`) are rejected as bearer tokens on REST and STOMP `CONNECT`. The auth-service `role` claim is mapped to `ROLE_*` next to `SCOPE_*`; `POST /devices/{id}/control` and every other non-GET request under `/devices/**` need role `ADMIN` (403 otherwise), reads stay open to any valid access token. Audience and token-type checks follow doemefu/homelab-auth-service#101.

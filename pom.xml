@@ -28,7 +28,24 @@
 	</scm>
 	<properties>
 		<java.version>25</java.version>
+		<!-- Override the Tomcat version of the Spring Boot 4.2.0 BOM (11.0.27) for CVE-2026-118028, fixed in
+		     11.0.29. 11.0.30 is what Spring Boot 4.2.1 manages: remove this line with that bump. -->
+		<tomcat.version>11.0.30</tomcat.version>
 	</properties>
+
+	<dependencyManagement>
+		<dependencies>
+			<!-- Test scope only, via WireMock: 3.13.3 still declares handlebars 4.3.1, patched since 4.5.2
+			     (GHSA-r4gv-qr8j-p3pg). Leave handlebars-helpers at WireMock's version: from 4.4.0 on its classes
+			     are in another package and WireMock does not start. Remove once WireMock brings 4.5.2 or later. -->
+			<dependency>
+				<groupId>com.github.jknack</groupId>
+				<artifactId>handlebars</artifactId>
+				<version>4.5.8</version>
+			</dependency>
+		</dependencies>
+	</dependencyManagement>
+
 	<dependencies>
 		<dependency>
 			<groupId>org.springframework.boot</groupId>
@@ -183,12 +200,12 @@
 		</dependency>
 
 		<!-- WireMock for AuthServiceClient HTTP + OAuth2 token tests (test scope only).
-		     The 4.x line brings WireMock 3.13.2 on Jetty 12.1 and is Spring Boot 4 compatible;
+		     The 4.x line brings WireMock 3.13.3 on Jetty 12.1 and is Spring Boot 4 compatible;
 		     approved by an independent go/no-go review for #62. -->
 		<dependency>
 			<groupId>org.wiremock.integrations</groupId>
 			<artifactId>wiremock-spring-boot</artifactId>
-			<version>4.4.3</version>
+			<version>4.4.5</version>
 			<scope>test</scope>
 		</dependency>
 
