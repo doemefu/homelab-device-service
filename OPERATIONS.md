@@ -193,7 +193,7 @@ Common causes: database unreachable, migration checksum mismatch.
 
 ### REST API returns 403 Forbidden
 
-Every method other than GET under `/devices/**` (device control, registration, deletion) needs the `role` claim `ADMIN` (#81). Tokens of signed-in users carry their role; client_credentials tokens carry none and get 403 with `WWW-Authenticate: ... error="insufficient_scope"`. Use the access token of an ADMIN user.
+Every method other than GET under `/devices/**` (device control, registration, deletion) needs the `role` claim `ADMIN` (#81). A signed-in user without that role gets 403 with `WWW-Authenticate: ... error="insufficient_scope"`. client_credentials tokens get 401 instead, because their `aud` does not name this service (see "REST API returns 401 Unauthorized"). Use the access token of an ADMIN user.
 
 ### Device registration (`POST /devices`) fails
 
