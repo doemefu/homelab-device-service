@@ -128,7 +128,7 @@ public class DeviceRegistrationService {
             authServiceClient.deleteDeviceClient(name);
         } catch (RuntimeException ce) {
             // Inconsistent state: auth client exists, no local row, compensation
-            // failed. Logged at ERROR (Sentry-visible) with both ids (runbook: OPERATIONS.md).
+            // failed. Logged at ERROR with both ids (runbook: OPERATIONS.md).
             log.error("COMPENSATION FAILED — orphaned auth-service client "
                     + "(clientId={}, deviceName={}); manual reconciliation required",
                     name, name, ce);

@@ -90,14 +90,6 @@ spec:
                 secretKeyRef:
                   name: device-service-secrets
                   key: device-service-client-secret
-            - name: SENTRY_DSN
-              valueFrom:
-                secretKeyRef:
-                  name: sentry-dsn
-                  key: dsn
-                  optional: true
-            - name: SENTRY_ENVIRONMENT
-              value: "production"
           # 60 x 5 s = 300 s startup budget: Spring Boot start takes 65-95 s at 1 CPU on mba1 and >150 s at 0.5 CPU on the 4-core node; keep >= 2x margin (see #60).
           startupProbe:
             httpGet:
