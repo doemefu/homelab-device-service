@@ -36,7 +36,9 @@ export AUTH_SERVICE_BASE_URL=http://localhost:8080
 ```
 
 The service connects to database `homelabdb` on `localhost:5432`, Mosquitto on `localhost:1883`, and InfluxDB on `localhost:8086` (defaults in `application.yaml`).
-Auth-service must be reachable for JWT JWKS validation (`http://localhost:8080/oauth2/jwks`) and for Swagger SSO login (`https://auth.furchert.ch`). Tokens must carry `iss` = `https://auth.furchert.ch` (auth-service's default issuer); a local auth-service with another issuer needs `JWT_ISSUER` set to match. The device-registration endpoints (`POST`/`DELETE /devices`) additionally call the auth-service **admin API** (`/api/v1/clients`) server-to-server via `AUTH_SERVICE_BASE_URL`, so auth-service must also be reachable as a resource API to test registration locally (port-forward: `kubectl port-forward -n apps svc/auth-service 8080:8080`).
+Auth-service must be reachable for JWT JWKS validation (`http://localhost:8080/oauth2/jwks`). Tokens must carry `iss` = `https://auth.furchert.ch` (auth-service's default issuer); a local auth-service with another issuer needs `JWT_ISSUER` set to match. The device-registration endpoints (`POST`/`DELETE /devices`) additionally call the auth-service **admin API** (`/api/v1/clients`) server-to-server via `AUTH_SERVICE_BASE_URL`, so auth-service must also be reachable as a resource API to test registration locally (port-forward: `kubectl port-forward -n apps svc/auth-service 8080:8080`).
+
+The Swagger UI login does not work on a locally running service: auth-service accepts only the production redirect URI for the client `device-service`. The API docs of the deployed version are at `https://device.furchert.ch/swagger-ui.html` (sign-in required). To check endpoints of a local change, use the controller tests (`src/test/.../controller/`), which run with a mock JWT and need no auth-service.
 
 ---
 

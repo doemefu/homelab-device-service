@@ -209,7 +209,9 @@ export AUTH_SERVICE_BASE_URL=http://localhost:8080
 ./mvnw spring-boot:run
 ```
 
-> The service connects to database `homelabdb` on `localhost:5432`, Mosquitto on `localhost:1883`, and InfluxDB on `localhost:8086` (defaults in `application.yaml`). Auth-service must be reachable at `localhost:8080` for JWKS validation and at `https://auth.furchert.ch` for Swagger SSO login.
+> The service connects to database `homelabdb` on `localhost:5432`, Mosquitto on `localhost:1883`, and InfluxDB on `localhost:8086` (defaults in `application.yaml`). Auth-service must be reachable at `localhost:8080` for JWKS validation.
+>
+> The Swagger UI login does not work locally: auth-service accepts only the production redirect URI for the client `device-service`. Read the API docs at `https://device.furchert.ch/swagger-ui.html` (sign-in required). To check endpoints of a local change, use the controller tests, which run with a mock JWT ([CONTRIBUTING § Running Tests](CONTRIBUTING.md#running-tests)).
 
 ---
 
