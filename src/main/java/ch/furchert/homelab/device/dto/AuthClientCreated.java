@@ -18,7 +18,7 @@ public record AuthClientCreated(
         List<String> scopes,
         Instant createdAt
 ) {
-    /** Never prints the one-time secret (logs, Sentry). */
+    /** Never prints the one-time secret (logs). */
     @Override
     public String toString() {
         return "AuthClientCreated[clientId=" + clientId + ", clientSecret=<redacted>, scopes=" + scopes

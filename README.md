@@ -286,7 +286,6 @@ Manifests are in `k8s/`:
 
 Required Secrets must exist in namespace `apps` before the first deploy (see `DEPLOYMENT.md`):
 - `device-service-secrets`
-- `sentry-dsn` — must contain the Sentry DSN under key `dsn`
 
 **Deployments are automated via Flux CD.** Push to `main` — CI builds a new `main-YYYYMMDDTHHmmss` image, Flux detects it within 5 min, commits the updated tag to this repo, and the cluster rolls out the new pod automatically. No manual `kubectl` steps needed.
 

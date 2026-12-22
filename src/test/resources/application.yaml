@@ -41,10 +41,6 @@ spring:
             user-info-uri: http://localhost/userinfo
             user-name-attribute: sub
 
-sentry:
-  enabled: false
-  dsn:
-
 app:
   auth-service:
     base-url: http://localhost:8089

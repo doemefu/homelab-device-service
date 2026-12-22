@@ -29,7 +29,7 @@ public record DeviceRegisteredResponse(
         String mqttUsername,
         List<String> mqttTopicsAllowed
 ) {
-    /** Never prints the one-time secret (logs, Sentry). */
+    /** Never prints the one-time secret (logs). */
     @Override
     public String toString() {
         return "DeviceRegisteredResponse[name=" + name + ", type=" + type + ", clientId=" + clientId

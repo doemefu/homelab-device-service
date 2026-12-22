@@ -30,6 +30,9 @@
 - Security regression test: access tokens with header `typ: at+jwt` get 401 on `GET /devices` and `POST /devices/{id}/control`, verified against the auto-configured JWT decoder with a test-served JWKS (gate G5 of doemefu/homelab#168, #88)
 - OpenAPI / Swagger UI documentation
 
+### Removed
+- Sentry (doemefu/homelab#339): the unused `sentry-spring-boot-4` dependency, its configuration and the `SENTRY_DSN` / `SENTRY_ENVIRONMENT` variables. Errors are in the pod log as before.
+
 ### Changed
 - Spring Boot 4.1.2 → 4.2.0 (Dependabot); springdoc-openapi 3.2.1.
 
