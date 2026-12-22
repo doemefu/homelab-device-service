@@ -58,7 +58,7 @@ Exit 137 (SIGKILL) is more ambiguous: it can be caused by an unhonoured SIGTERM 
 
 `GET /actuator/prometheus` answers without a token on port 8084 (`app.metrics.port`, Service port `metrics`) and nowhere else; every other path on 8084 is denied, and port 8081, which the tunnel routes, denies the metrics path (#68). Never add port 8084 to the tunnel. A future NetworkPolicy for device-service must admit Prometheus (namespace `monitoring`) on 8084.
 
-The ServiceMonitor `monitoring/device-service` (job `device-service`) is in doemefu/homelab, `infra/playbooks/41_monitoring.yml`, and is applied by the owner. It sets `scrapeProtocols` without `PrometheusText1.0.0`, because Spring Boot 4.2 answers the default `Accept` header of Prometheus 3.1.0 with 406 (doemefu/homelab#418).
+The ServiceMonitor `monitoring/device-service` (job `device-service`) is in doemefu/homelab, `infra/playbooks/41_monitoring.yml`, and is applied by the owner. It sets `scrapeProtocols` without `PrometheusText1.0.0`, because Spring Boot 4.2 rejects the default `Accept` header of Prometheus 3.1.0 (doemefu/homelab#418). data-service answered it with 406; here the scrape should fail with 500 and one ERROR log entry each time, because `GlobalExceptionHandler` also handles that exception (from the source, not tested).
 
 Next to the JVM, HTTP, Tomcat and HikariCP metrics of Spring Boot:
 

@@ -39,7 +39,8 @@ class MetricsPortIntegrationTest extends AbstractIntegrationTest {
 
     /**
      * The header Prometheus 3.1.0 sends for the {@code scrapeProtocols} of the ServiceMonitor
-     * (doemefu/homelab, playbook 41). Its default list leads to a 406 (doemefu/homelab#418).
+     * (doemefu/homelab, playbook 41). Its default list is rejected with 406 or, through
+     * {@code GlobalExceptionHandler}, 500 (doemefu/homelab#418).
      */
     private static final String SCRAPE_ACCEPT =
             "application/openmetrics-text;version=1.0.0;escaping=allow-utf-8;q=0.6,"

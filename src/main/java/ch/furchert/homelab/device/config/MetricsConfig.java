@@ -22,8 +22,9 @@ import org.springframework.security.web.SecurityFilterChain;
  * <p>{@code server.port} is routed by the Cloudflare Tunnel, so {@code /actuator/prometheus} is
  * served without a token on {@code app.metrics.port} only, which the tunnel does not route;
  * {@link SecurityConfig} denies the path everywhere else. Not {@code management.server.port}: that
- * would also move {@code /actuator/health}, which furchert-ch and the probes read on
- * {@code server.port}, and start a second application context.
+ * starts a second web context and moves every actuator endpoint. A health group with an
+ * {@code additional-path} could keep {@code /actuator/health} on {@code server.port} for furchert-ch
+ * and the probes, but {@code /actuator/info} would leave it.
  */
 @Configuration
 public class MetricsConfig {
