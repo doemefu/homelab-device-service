@@ -3,6 +3,7 @@
 ## [Unreleased]
 
 ### Added
+- Prometheus metrics (#68): `GET /actuator/prometheus` on the new cluster-internal port 8084 (`app.metrics.port`), denied on port 8081. Custom metrics: `device_mqtt_connected` and `device_influx_write_failures_total`. New dependency `micrometer-registry-prometheus` (version from the Spring Boot BOM).
 - Schedules REST API (#41): `GET /schedules[?device=]`, `GET /schedules/{id}` (any valid token), `POST`, `PUT` (full replace) and `DELETE /schedules/{id}` (role `ADMIN`). Writes re-register the scheduler tasks immediately; cron is validated (must fire in the future) and runs in UTC; `deviceName` must name an existing device and is a label only (schedules publish to `terraGeneral/{field}/schedule`).
 - Device registration: `POST /devices` (ADMIN) provisions an auth-service
   OAuth2 `client_credentials` client then persists the device (compensating

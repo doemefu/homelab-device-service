@@ -54,6 +54,8 @@ spec:
               mountPath: /tmp
           ports:
             - containerPort: 8081
+            # Cluster-internal: /actuator/prometheus only (app.metrics.port, #68). Never route it in the tunnel.
+            - containerPort: 8084
           env:
             - name: DB_USERNAME
               valueFrom:
@@ -126,9 +128,16 @@ kind: Service
 metadata:
   name: device-service
   namespace: apps
+  # Selected by the ServiceMonitor monitoring/device-service (doemefu/homelab, playbook 41).
+  labels:
+    app: device-service
 spec:
   selector:
     app: device-service
   ports:
-    - port: 8081
+    - name: http
+      port: 8081
       targetPort: 8081
+    - name: metrics
+      port: 8084
+      targetPort: 8084
