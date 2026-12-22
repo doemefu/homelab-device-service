@@ -158,7 +158,7 @@ Common causes: database unreachable, migration checksum mismatch.
    # Connect a STOMP client to ws://localhost:8081/ws with the CONNECT header
    # "Authorization: Bearer <access token>"
    ```
-3. A STOMP `ERROR` frame with message `Unauthorized` on CONNECT means the token is missing, not a `Bearer` token, or rejected by the JWT decoder (expired, wrong signer, wrong or missing `iss`, `typ: at+jwt`, or an ID token). Rejected CONNECTs are logged only at DEBUG.
+3. A STOMP `ERROR` frame with message `Unauthorized` on CONNECT means the token is missing, not a `Bearer` token, or rejected by the JWT decoder (expired, wrong signer, wrong or missing `iss`, no `https://device.furchert.ch` in `aud`, `typ: at+jwt`, or an ID token). Rejected CONNECTs are logged only at DEBUG.
 4. A handshake rejected with HTTP 403 comes from the origin check: add the browser origin to `APP_WEBSOCKET_ALLOWED_ORIGINS` (default `https://furchert.ch`; local dev e.g. `http://localhost:3000`).
 5. Emergency kill switch, if a legitimate client cannot send a token yet: open a PR that adds `APP_WEBSOCKET_REQUIRE_AUTH=false` to the container `env` in `k8s/deployment.yaml` (or revert the change). Do not use `kubectl set env`: the Deployment is Flux-managed and Flux reverts it. `SUBSCRIBE` outside `/topic/terrarium/` and client `SEND` outside `/app/**` stay rejected either way.
 
@@ -189,10 +189,11 @@ Common causes: database unreachable, migration checksum mismatch.
    kubectl describe deployment device-service -n apps | grep JWKS_URI
    ```
 3. The token's `iss` must equal `JWT_ISSUER` (default `https://auth.furchert.ch`, the issuer in auth-service's discovery document). ID tokens (claim `azp`) and tokens with header `typ: at+jwt` are rejected as well; the response header `WWW-Authenticate` carries `error="invalid_token"`.
+4. The token's `aud` must contain `https://device.furchert.ch`. If every call fails right after an auth-service rollback, see `DEPLOYMENT.md` "Token audience and rollback floor".
 
 ### REST API returns 403 Forbidden
 
-Every method other than GET under `/devices/**` (device control, registration, deletion) needs the `role` claim `ADMIN` (#81). Tokens of signed-in users carry their role; client_credentials tokens carry none and get 403 with `WWW-Authenticate: ... error="insufficient_scope"`. Use the access token of an ADMIN user.
+Every method other than GET under `/devices/**` (device control, registration, deletion) needs the `role` claim `ADMIN` (#81). A signed-in user without that role gets 403 with `WWW-Authenticate: ... error="insufficient_scope"`. client_credentials tokens get 401 instead, because their `aud` does not name this service (see "REST API returns 401 Unauthorized"). Use the access token of an ADMIN user.
 
 ### Device registration (`POST /devices`) fails
 
@@ -206,9 +207,11 @@ Every method other than GET under `/devices/**` (device control, registration, d
    `404` (no local row to delete) and does **not** clear it — reconcile
    directly via the auth-service admin API, then re-register:
    ```bash
-   # cluster-internal; needs an ADMIN token or clients:admin scope
+   # Needs an ADMIN token or clients:admin scope. Port-forward from the operator's machine: a
+   # NetworkPolicy admits only auth-service's known callers, so other pods cannot reach it.
+   kubectl -n apps port-forward svc/auth-service 18080:8080   # keep it running, second terminal:
    curl -X DELETE -H "Authorization: Bearer <admin-access-token>" \
-     http://auth-service.apps.svc.cluster.local:8080/api/v1/clients/<name>
+     http://localhost:18080/api/v1/clients/<name>
    ```
 3. `5xx` with a compensation log line:
    ```bash
