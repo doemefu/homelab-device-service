@@ -4,6 +4,7 @@ import ch.furchert.homelab.device.config.InfluxDbProperties;
 import com.influxdb.client.WriteApiBlocking;
 import com.influxdb.client.write.Point;
 import com.influxdb.exceptions.InfluxException;
+import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -28,6 +29,7 @@ class InfluxWriterServiceTest {
     @Mock
     private WriteApiBlocking writeApi;
 
+    private final SimpleMeterRegistry meterRegistry = new SimpleMeterRegistry();
     private InfluxDbProperties props;
     private InfluxWriterService service;
 
@@ -39,7 +41,7 @@ class InfluxWriterServiceTest {
         props.setOrg("test-org");
         props.setBucket("test-bucket");
 
-        service = new InfluxWriterService(writeApi, props);
+        service = new InfluxWriterService(writeApi, props, meterRegistry);
     }
 
     @Test
@@ -63,6 +65,7 @@ class InfluxWriterServiceTest {
         assertThat(lineProtocol).contains("device=terra1");
         assertThat(lineProtocol).contains("temperature=22.5");
         assertThat(lineProtocol).contains("humidity=65.0");
+        assertThat(meterRegistry.get("device.influx.write.failures").counter().count()).isZero();
     }
 
     @Test
@@ -131,7 +134,7 @@ class InfluxWriterServiceTest {
     }
 
     @Test
-    void write_influxException_isCaughtAndNotRethrown() {
+    void write_influxException_isCountedAndNotRethrown() {
         ParsedMqttMessage msg = new ParsedMqttMessage(
                 "terra2",
                 ParsedMqttMessage.MessageType.SENSOR_DATA,
@@ -145,5 +148,6 @@ class InfluxWriterServiceTest {
 
         // Must not propagate the exception to the caller
         assertThatNoException().isThrownBy(() -> service.write(msg));
+        assertThat(meterRegistry.get("device.influx.write.failures").counter().count()).isEqualTo(1);
     }
 }

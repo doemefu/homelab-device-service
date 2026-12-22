@@ -91,6 +91,8 @@ public class SecurityConfig {
             .authorizeHttpRequests(auth -> auth
                 // Health and info probes are public (liveness/readiness checks)
                 .requestMatchers("/actuator/health", "/actuator/info").permitAll()
+                // Metrics are served on the cluster-internal port only (MetricsConfig, #68)
+                .requestMatchers("/actuator/prometheus").denyAll()
                 // WebSocket upgrade stays open: browsers cannot send a bearer token on it.
                 // The JWT is checked on the STOMP CONNECT frame (StompAuthChannelInterceptor).
                 .requestMatchers("/ws/**").permitAll()

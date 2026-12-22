@@ -102,6 +102,16 @@ class SecurityConfigTest {
     }
 
     @Test
+    void actuatorPrometheus_isDeniedOnTheApplicationPort() throws Exception {
+        // Port 8081 is routed by the tunnel; the scrape uses app.metrics.port (MetricsPortIntegrationTest).
+        mockMvc.perform(get("/actuator/prometheus"))
+                .andExpect(status().isUnauthorized());
+        mockMvc.perform(get("/actuator/prometheus")
+                        .with(jwt().authorities(new SimpleGrantedAuthority("ROLE_ADMIN"))))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
     void webjars_unauthenticated_isPermitAll() throws Exception {
         // /webjars/** is permitAll() in Chain 1 — Swagger UI static assets must load
         // without triggering an OAuth2 redirect (the page would otherwise break).
