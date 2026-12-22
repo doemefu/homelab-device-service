@@ -61,7 +61,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
  * {@code application/at+jwt} must be rejected with 401 on {@code /devices/**}.
  *
  * <p>The {@code at+jwt} rejection holds on its own: a token with the accepted audience
- * ({@code furchert-ch}, #81) and role ADMIN is still rejected when only its {@code typ} is
+ * ({@code https://device.furchert.ch}, #81) and role ADMIN is still rejected when only its {@code typ} is
  * {@code at+jwt}. The hub's tokens are also rejected by audience.
  *
  * <p>Uses the auto-configured decoder against a JWKS served by the test (no mocked decoder).
@@ -204,7 +204,7 @@ class AccessTokenTypeGateTest {
                             assertThat(error.getDescription()).startsWith("the given typ value needs to be one of");
                         }));
 
-        assertThat(jwtDecoder.decode(firstPartyToken("JWT")).getAudience()).containsExactly("furchert-ch");
+        assertThat(jwtDecoder.decode(firstPartyToken("JWT")).getAudience()).contains("https://device.furchert.ch");
     }
 
     // -------------------------------------------------------------------------
@@ -222,7 +222,7 @@ class AccessTokenTypeGateTest {
     /** A furchert-ch user access token of an ADMIN: the shape device-service accepts (#81, #124). */
     private static String firstPartyToken(String typ) throws JOSEException {
         return token(typ, new JWTClaimsSet.Builder()
-                .audience(List.of("furchert-ch"))
+                .audience(List.of("furchert-ch", "https://auth.furchert.ch/api/v1", "https://device.furchert.ch"))
                 .claim("role", "ADMIN"));
     }
 

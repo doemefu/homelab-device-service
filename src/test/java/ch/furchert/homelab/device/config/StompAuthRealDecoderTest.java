@@ -64,8 +64,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
  * an access token with {@code typ} {@code at+jwt}, a token signed by a foreign key, a token with a
  * wrong or missing issuer, a token for another audience and an ID token are all rejected on CONNECT,
  * because CONNECT uses the same decoder as the REST API (#81). A valid token without role ADMIN is
- * rejected as well (#124). The accepted audience is {@code furchert-ch}, an interim rule until
- * doemefu/homelab-auth-service#101.
+ * rejected as well (#124). The only accepted audience is this service's own name (#81, homelab docs/054).
  */
 @WebMvcTest(DeviceController.class)
 @Import(SecurityConfig.class)
@@ -73,6 +72,9 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 class StompAuthRealDecoderTest {
 
     private static final String KEY_ID = "stomp-test-key";
+    /** {@code aud} of a furchert-ch user access token; the last value is this service's own name. */
+    private static final List<String> USER_TOKEN_AUDIENCES =
+            List.of("furchert-ch", "https://auth.furchert.ch/api/v1", "https://device.furchert.ch");
     private static final RSAKey SIGNING_KEY = generateKey();
     /** Same key id, different key pair: models a token minted by someone else. */
     private static final RSAKey FOREIGN_KEY = generateKey();
@@ -127,7 +129,7 @@ class StompAuthRealDecoderTest {
 
     @Test
     void connect_withClientCredentialsToken_isForbidden() throws Exception {
-        // furchert-ch's own client_credentials token: accepted audience, no role.
+        // Accepted audience, no role.
         String clientCredentials = token(claims -> claims.claim("role", null).claim("scope", List.of("netmon:read")));
 
         assertThatThrownBy(() -> interceptor().preSend(connect(clientCredentials), channel))
@@ -136,7 +138,8 @@ class StompAuthRealDecoderTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"grafana", "litellm", "device-service", "terra1"})
+    @ValueSource(strings = {"furchert-ch", "litellm", "device-service", "terra1",
+            "https://auth.furchert.ch/api/v1", "https://data.furchert.ch"})
     void connect_withOtherAudience_isRejected(String audience) throws Exception {
         assertRejected(token(claims -> claims.audience(audience)));
     }
@@ -177,7 +180,7 @@ class StompAuthRealDecoderTest {
 
     @Test
     void connect_withIdToken_isRejected() throws Exception {
-        // furchert-ch ID token: the audience matches, the azp check rejects it.
+        // The audience matches, the azp check rejects it.
         assertRejected(token(claims -> claims.claim("azp", "furchert-ch")));
     }
 
@@ -212,7 +215,7 @@ class StompAuthRealDecoderTest {
         JWTClaimsSet.Builder claims = new JWTClaimsSet.Builder()
                 .issuer("https://auth.furchert.ch")
                 .subject("owner")
-                .audience("furchert-ch")
+                .audience(USER_TOKEN_AUDIENCES)
                 .claim("role", "ADMIN")
                 .issueTime(Date.from(now))
                 .notBeforeTime(Date.from(now))
@@ -233,7 +236,7 @@ class StompAuthRealDecoderTest {
         JWTClaimsSet claims = new JWTClaimsSet.Builder()
                 .issuer("https://auth.furchert.ch")
                 .subject("owner")
-                .audience("furchert-ch")
+                .audience(USER_TOKEN_AUDIENCES)
                 .claim("role", "ADMIN")
                 .issueTime(Date.from(issuedAt))
                 .notBeforeTime(Date.from(issuedAt))

@@ -67,8 +67,9 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
  * #81, #124: issuer and audience validation, ID-token rejection and the ADMIN rule for every
  * {@code /devices/**} and {@code /schedules/**} request, verified with the production
  * {@code JwtDecoder} against a JWKS served by the test (harness as in {@code AccessTokenTypeGateTest}).
- * Token shapes follow auth-service: {@code aud} is the client id, user-driven grants carry an
- * unprefixed {@code role} claim, client_credentials tokens carry none, ID tokens carry {@code azp}.
+ * Token shapes follow auth-service (homelab docs/054): {@code aud} is the client id plus the names of
+ * the services the token is for, user-driven grants carry an unprefixed {@code role} claim,
+ * client_credentials tokens carry none, ID tokens carry {@code azp}.
  */
 @WebMvcTest({DeviceController.class, ScheduleController.class})
 @Import(SecurityConfig.class)
@@ -76,6 +77,11 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 class DeviceAuthorizationTest {
 
     private static final String ISSUER = "https://auth.furchert.ch";
+    /** This service's own name, the only accepted audience. */
+    private static final String OWN_AUDIENCE = "https://device.furchert.ch";
+    /** {@code aud} of a furchert-ch user access token. */
+    private static final List<String> USER_TOKEN_AUDIENCES =
+            List.of("furchert-ch", "https://auth.furchert.ch/api/v1", OWN_AUDIENCE);
     private static final RSAKey SIGNING_KEY = generateSigningKey();
     private static final HttpServer JWKS_SERVER = startJwksServer(SIGNING_KEY);
 
@@ -240,7 +246,7 @@ class DeviceAuthorizationTest {
 
     @Test
     void getDevices_withClientCredentialsToken_isForbidden() throws Exception {
-        // furchert-ch's own client_credentials token: right audience, but no role.
+        // Right audience, but no role.
         mockMvc.perform(get("/devices").header(HttpHeaders.AUTHORIZATION, "Bearer " + clientCredentialsToken()))
                 .andExpect(status().isForbidden());
 
@@ -258,13 +264,14 @@ class DeviceAuthorizationTest {
     }
 
     // -------------------------------------------------------------------------
-    // Audience: only furchert-ch tokens (#81, interim until doemefu/homelab-auth-service#101)
+    // Audience: only tokens that name this service (#81, homelab docs/054)
     // -------------------------------------------------------------------------
 
     @ParameterizedTest
-    @ValueSource(strings = {"grafana", "litellm", "device-service", "data-service", "terra1"})
+    @ValueSource(strings = {"furchert-ch", "litellm", "device-service", "terra1",
+            "https://auth.furchert.ch/api/v1", "https://data.furchert.ch", "https://device.furchert.ch/"})
     void otherAudience_withAdminRole_isUnauthorized(String audience) throws Exception {
-        // Access tokens minted for other clients (aud = their client id), including an ADMIN role.
+        // A client id (furchert-ch included) or another service's name, even with an ADMIN role.
         assertUnauthorized(token(claims -> claims.audience(audience).claim("role", "ADMIN")));
     }
 
@@ -274,12 +281,19 @@ class DeviceAuthorizationTest {
     }
 
     @Test
-    void additionalAudience_containingFurchertCh_isAccepted() throws Exception {
-        // The audience validator requires furchert-ch to be one of the aud values.
+    void furchertChServiceTokenForDataService_isUnauthorized() throws Exception {
+        assertUnauthorized(token(claims -> claims.subject("furchert-ch")
+                .audience(List.of("furchert-ch", "https://data.furchert.ch"))
+                .claim("scope", List.of("netmon:read"))));
+    }
+
+    @Test
+    void ownAudienceAlone_isAccepted() throws Exception {
+        // No client id needed. The usual shape with several values is covered by userToken().
         when(deviceService.getAllDevices()).thenReturn(List.of());
 
         mockMvc.perform(get("/devices").header(HttpHeaders.AUTHORIZATION, "Bearer " + token(claims -> claims
-                        .audience(List.of("furchert-ch", "other")).claim("role", "ADMIN"))))
+                        .audience(OWN_AUDIENCE).claim("role", "ADMIN"))))
                 .andExpect(status().isOk());
     }
 
@@ -290,20 +304,20 @@ class DeviceAuthorizationTest {
     @Test
     void wrongIssuer_isUnauthorized() throws Exception {
         assertUnauthorized(token(claims -> claims
-                .issuer("https://evil.example").audience("furchert-ch").claim("role", "ADMIN")));
+                .issuer("https://evil.example").audience(OWN_AUDIENCE).claim("role", "ADMIN")));
     }
 
     @Test
     void missingIssuer_isUnauthorized() throws Exception {
-        assertUnauthorized(token(claims -> claims.issuer(null).audience("furchert-ch").claim("role", "ADMIN")));
+        assertUnauthorized(token(claims -> claims.issuer(null).audience(OWN_AUDIENCE).claim("role", "ADMIN")));
     }
 
     @Test
     void idToken_isUnauthorized() throws Exception {
-        // Shape of a furchert-ch ID token: azp + aud = the client id, role of the signed-in user.
-        // The audience matches, so the azp check is what rejects it.
+        // A real furchert-ch ID token has aud = the client id only. Here the audience matches, so the
+        // azp check is what rejects it.
         assertUnauthorized(token(claims -> claims
-                .audience("furchert-ch")
+                .audience(USER_TOKEN_AUDIENCES)
                 .claim("azp", "furchert-ch")
                 .claim("role", "ADMIN")));
     }
@@ -359,16 +373,16 @@ class DeviceAuthorizationTest {
                 .content(CONTROL_BODY);
     }
 
-    /** Access token of a signed-in user (authorization_code), default shape: aud = client id, role. */
+    /** furchert-ch access token of a signed-in user (authorization_code). */
     private static String userToken(String role) throws JOSEException {
-        return token(claims -> claims.audience("furchert-ch").claim("role", role));
+        return token(claims -> claims.audience(USER_TOKEN_AUDIENCES).claim("role", role));
     }
 
-    /** client_credentials access token: no role claim. */
+    /** A client_credentials access token for this service (none is issued today): no role claim. */
     private static String clientCredentialsToken() throws JOSEException {
         return token(claims -> claims
                 .subject("furchert-ch")
-                .audience("furchert-ch")
+                .audience(List.of("furchert-ch", OWN_AUDIENCE))
                 .claim("scope", List.of("netmon:read")));
     }
 

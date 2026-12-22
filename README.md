@@ -37,9 +37,9 @@ Real-time IoT device management service for the doemefu homelab ecosystem -- MQT
 | GET | `/api-docs` | OIDC login | OpenAPI JSON spec |
 | GET | `/swagger-ui.html` | OIDC login | Swagger UI |
 
-JWT means an auth-service access token: valid signature (JWKS), `iss` = `https://auth.furchert.ch`, `aud` contains `furchert-ch`, not expired, no `typ: at+jwt`, and no ID token (tokens with an `azp` claim are rejected); otherwise `401`. Every method under `/devices/**` and `/schedules/**`, reads included, also needs the `role` claim `ADMIN` (`403` otherwise), which auth-service puts only into tokens of signed-in users (client_credentials tokens carry no role). In practice the only accepted caller is a signed-in admin's furchert-ch access token, which furchert-ch forwards server-side (#124).
+JWT means an auth-service access token: valid signature (JWKS), `iss` = `https://auth.furchert.ch`, `aud` contains `https://device.furchert.ch`, not expired, no `typ: at+jwt`, and no ID token (tokens with an `azp` claim are rejected); otherwise `401`. Every method under `/devices/**` and `/schedules/**`, reads included, also needs the `role` claim `ADMIN` (`403` otherwise), which auth-service puts only into tokens of signed-in users (client_credentials tokens carry no role). In practice the only accepted caller is a signed-in admin's furchert-ch access token, which furchert-ch forwards server-side (#124).
 
-Audience: auth-service sets `aud` to the requesting client's id, so `aud = furchert-ch` checks which client the token was issued to, not which resource it is meant for. That is an interim rule (#81) until auth-service issues resource audiences (doemefu/homelab-auth-service#101). Tokens issued to other clients get `401`, including Swagger UI's own login (client `device-service`, see below) and device `client_credentials` tokens.
+Audience: `https://device.furchert.ch` is this service's own name (#81). auth-service decides which client's tokens carry it; today only the user tokens of furchert-ch do (contract: homelab `docs/054-access-token-audiences.md`). This service keeps no list of clients, and the client id that `aud` carries as well is not accepted on its own. Every other token gets `401`, including Swagger UI's own login (client `device-service`, see below) and device `client_credentials` tokens.
 
 ### Device registration (`POST /devices`)
 

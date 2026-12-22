@@ -20,13 +20,13 @@ class ProductionJwtSettingsTest {
     private static final String PREFIX = "spring.security.oauth2.resourceserver.jwt.";
 
     @Test
-    void productionConfig_validatesIssuerAndFurchertChAudience() throws IOException {
+    void productionConfig_validatesIssuerAndOwnAudience() throws IOException {
         List<PropertySource<?>> sources = new YamlPropertySourceLoader()
                 .load("main", new FileSystemResource("src/main/resources/application.yaml"));
 
         assertThat(sources).hasSize(1);
         PropertySource<?> main = sources.getFirst();
-        assertThat(String.valueOf(main.getProperty(PREFIX + "audiences"))).isEqualTo("furchert-ch");
+        assertThat(String.valueOf(main.getProperty(PREFIX + "audiences"))).isEqualTo("https://device.furchert.ch");
         assertThat(String.valueOf(main.getProperty(PREFIX + "issuer-uri")))
                 .isEqualTo("${JWT_ISSUER:https://auth.furchert.ch}");
     }

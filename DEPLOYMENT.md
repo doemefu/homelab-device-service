@@ -106,6 +106,14 @@ kubectl port-forward -n apps svc/device-service 8081:8081
 curl -s http://localhost:8081/actuator/health
 ```
 
+### Token audience and rollback floor (#81)
+
+The API accepts only access tokens whose `aud` contains `https://device.furchert.ch` (homelab `docs/054-access-token-audiences.md`, step 2). auth-service issues that value since doemefu/homelab-auth-service#199.
+
+- **While this is live, do not roll auth-service back behind that release**, not even for an unrelated reason: its tokens would lose the value and every call here would answer `401`. If it cannot be avoided, revert the audience change in this repo first and wait until it is live.
+- After a rollout, open `https://furchert.ch/dashboard/devices` as an admin: the list loads.
+- **Rollback:** revert the change, at any time. Tokens still carry the client id, so the previous release accepts them at once.
+
 ### External exposure (WebSocket / REST API)
 
 The REST API and the WebSocket endpoint (`/ws`) are reachable through a Cloudflare Tunnel entry. furchert-ch calls the REST API server-side; no client uses `/ws` yet (a live view in `/dashboard` is deferred). Tunnel entry:
