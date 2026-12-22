@@ -6,6 +6,7 @@ name: Workflow Lint
 #   (.github/scripts/check_action_pins.py), so tags, branches and short SHAs all fail.
 # - actionlint: pinned release binary, checksum-verified before extraction (same pattern as the
 #   infrastructure repo's lint-workflows job; bump version and SHA-256 together by hand).
+# - image-filter: self-test of the docs-only filter that build.yml uses on main (#148).
 
 on:
   pull_request:
@@ -34,6 +35,17 @@ jobs:
           set -euo pipefail
           shopt -s nullglob
           python3 .github/scripts/check_action_pins.py .github/workflows/*.yml .github/workflows/*.yaml
+
+  image-filter:
+    name: Image build filter
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Self-test the image build filter
+        run: python3 .github/scripts/image_build_needed.py --self-test
 
   actionlint:
     name: actionlint

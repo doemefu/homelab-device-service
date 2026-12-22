@@ -108,6 +108,7 @@ GitHub Actions workflow: `.github/workflows/build.yml`
 - Two tags are pushed: `<git-sha>` (content-addressable, for debugging) and `main-YYYYMMDDTHHmmss` (timestamp tag used by Flux CD)
 - The `latest` tag is not pushed — Flux CD uses the sortable timestamp tag to select the newest image
 - Build cache is stored in GitHub Actions Cache for faster rebuilds
+- `changes` job: a push whose commits since the last successful run change only root `*.md` files, `docs/`, `.claude/`, `k8s/`, `LICENSE`, issue templates, `dependabot.yml` or the Workflow Lint and CodeQL workflows builds no image, so nothing restarts (`.github/scripts/image_build_needed.py`, #148). To force a build: `gh workflow run build.yml --ref main`
 
 **No manual image tag update is needed.** Flux CD automatically detects the new `main-*` tag on GHCR, commits the updated tag to `k8s/deployment.yaml`, and rolls out the new pod.
 

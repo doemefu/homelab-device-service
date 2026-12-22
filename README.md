@@ -297,7 +297,7 @@ Required Secrets must exist in namespace `apps` before the first deploy (see `DE
 GitHub Actions workflow at `.github/workflows/build.yml`:
 
 - **test** job: runs `./mvnw verify` on every push and PR to `main`
-- **build-and-push** job: builds a multi-arch image (`linux/amd64` + `linux/arm64`) and pushes to `ghcr.io/doemefu/homelab-device-service` — runs only on push to `main` after tests pass
+- **build-and-push** job: builds a multi-arch image (`linux/amd64` + `linux/arm64`) and pushes to `ghcr.io/doemefu/homelab-device-service` — runs only on `main` after tests pass, and not for docs-only pushes ([CONTRIBUTING.md](CONTRIBUTING.md#cicd))
 
 Two image tags are pushed per build:
 - `<git-sha>` — content-addressable, retained for debugging
