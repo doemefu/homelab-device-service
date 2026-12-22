@@ -33,6 +33,7 @@ Real-time IoT device management service for the doemefu homelab ecosystem -- MQT
 | GET/POST/PUT/DELETE | `/schedules`, `/schedules/{id}` | JWT, role `ADMIN` | Schedules CRUD (see below) |
 | GET | `/actuator/health` | None | K8s liveness/readiness |
 | GET | `/actuator/info` | None | Service info |
+| GET | `/actuator/prometheus` | None, but only on port 8084 (cluster-internal) | Prometheus metrics; denied on port 8081 |
 | GET | `/api-docs` | OIDC login | OpenAPI JSON spec |
 | GET | `/swagger-ui.html` | OIDC login | Swagger UI |
 
@@ -237,6 +238,7 @@ export AUTH_SERVICE_BASE_URL=http://localhost:8080
 | `app.websocket.allowed-origins` | `APP_WEBSOCKET_ALLOWED_ORIGINS` | `https://furchert.ch` |
 | `app.websocket.require-auth` | `APP_WEBSOCKET_REQUIRE_AUTH` | `true` |
 | `app.scheduler.poll-interval` | — | `60000` ms (1 min) |
+| `app.metrics.port` | `APP_METRICS_PORT` | `8084` |
 | `spring.flyway.table` | — | `flyway_schema_history_device` |
 
 ---

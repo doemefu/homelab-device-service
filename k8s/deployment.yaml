@@ -42,7 +42,7 @@ spec:
       containers:
         - name: device-service
           # Image tag is managed by Flux CD image automation.
-          image: ghcr.io/doemefu/homelab-device-service:main-20261222T104034 # {"$imagepolicy": "flux-system:device-service"}
+          image: ghcr.io/doemefu/homelab-device-service:main-20261222T122416 # {"$imagepolicy": "flux-system:device-service"}
           securityContext:
             allowPrivilegeEscalation: false
             readOnlyRootFilesystem: true
@@ -126,9 +126,17 @@ kind: Service
 metadata:
   name: device-service
   namespace: apps
+  # Selected by the ServiceMonitor monitoring/device-service (doemefu/homelab, playbook 41).
+  labels:
+    app: device-service
 spec:
   selector:
     app: device-service
   ports:
-    - port: 8081
+    - name: http
+      port: 8081
       targetPort: 8081
+    # Cluster-internal: /actuator/prometheus only (app.metrics.port, #68). Never route it in the tunnel.
+    - name: metrics
+      port: 8084
+      targetPort: 8084

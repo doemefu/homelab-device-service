@@ -350,6 +350,11 @@ public class MqttClientService implements MqttCallbackExtended {
     // Public API
     // -------------------------------------------------------------------------
 
+    /** Whether the client currently has a connection to the broker. */
+    public boolean isConnected() {
+        return client != null && client.isConnected();
+    }
+
     /**
      * Publishes a message to the given topic.
      *

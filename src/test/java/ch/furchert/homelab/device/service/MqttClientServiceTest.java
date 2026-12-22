@@ -103,6 +103,22 @@ class MqttClientServiceTest {
     }
 
     @Test
+    void isConnected_followsTheClient() {
+        assertThat(service.isConnected()).as("before connect()").isFalse();
+
+        try (MockedConstruction<MqttClient> mocked = Mockito.mockConstruction(MqttClient.class)) {
+            service.connect();
+            MqttClient client = mocked.constructed().get(0);
+
+            when(client.isConnected()).thenReturn(true);
+            assertThat(service.isConnected()).isTrue();
+
+            when(client.isConnected()).thenReturn(false);
+            assertThat(service.isConnected()).isFalse();
+        }
+    }
+
+    @Test
     void connect_withCredentials_setsUsernameAndPasswordOnOptions() throws Exception {
         when(props.getUsername()).thenReturn("mqttuser");
         when(props.getPassword()).thenReturn("secret");

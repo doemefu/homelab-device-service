@@ -38,7 +38,7 @@ flux resume image update device-service -n flux-system
 ### Manifests
 
 ```
-k8s/deployment.yaml    — Deployment + ClusterIP Service (namespace: apps, port: 8081)
+k8s/deployment.yaml    — Deployment + ClusterIP Service (namespace: apps, ports: 8081 `http`, 8084 `metrics`)
 k8s/kustomization.yaml — Kustomize base consumed by Flux
 ```
 
@@ -53,6 +53,26 @@ The `image:` line in `k8s/deployment.yaml` carries a `$imagepolicy` marker — F
 A pod that never reaches Ready and terminates with exit 143 (SIGTERM) roughly 5 min after start has exceeded this budget — check node CPU contention before raising it again.
 
 Exit 137 (SIGKILL) is more ambiguous: it can be caused by an unhonoured SIGTERM (the process did not exit within `terminationGracePeriodSeconds`) or by an OOM kill, which sends SIGKILL directly without a prior SIGTERM. Check `kubectl describe pod <pod-name>` (Reason `OOMKilled` vs. the failed-startup-probe event) before assuming a startup timeout.
+
+### Metrics
+
+`GET /actuator/prometheus` answers without a token on port 8084 (`app.metrics.port`, Service port `metrics`) and nowhere else; every other path on 8084 is denied, and port 8081, which the tunnel routes, denies the metrics path (#68). Never add port 8084 to the tunnel. A future NetworkPolicy for device-service must admit Prometheus (namespace `monitoring`) on 8084.
+
+The ServiceMonitor `monitoring/device-service` (job `device-service`) is in doemefu/homelab, `infra/playbooks/41_monitoring.yml`, and is applied by the owner. It sets `scrapeProtocols` without `PrometheusText1.0.0`, because Spring Boot 4.2 rejects the default `Accept` header of Prometheus 3.1.0 (doemefu/homelab#418). data-service answered it with 406; here the scrape should fail with 500 and one ERROR log entry each time, because `GlobalExceptionHandler` also handles that exception (from the source, not tested).
+
+Next to the JVM, HTTP, Tomcat and HikariCP metrics of Spring Boot:
+
+| Metric | Type | Meaning |
+|--------|------|---------|
+| `device_mqtt_connected` | Gauge | `1` while the MQTT client is connected to the broker, else `0` |
+| `device_influx_write_failures_total` | Counter | Sensor measurements that could not be written to InfluxDB (details in the pod log) |
+
+No label carries a device name, a user name or an IP address.
+
+```bash
+kubectl port-forward -n apps svc/device-service 8084:8084
+curl -s http://localhost:8084/actuator/prometheus | grep '^device_'
+```
 
 ### Required Kubernetes Secret
 

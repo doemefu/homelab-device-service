@@ -88,11 +88,16 @@ app:
   scheduler:
     poll-interval: 60000
 
+  metrics:
+    # Cluster-internal port that serves only /actuator/prometheus (MetricsConfig, #68). The tunnel routes
+    # server.port, where that path is denied. Unset = no extra port and no metrics endpoint.
+    port: 8084
+
 management:
   endpoints:
     web:
       exposure:
-        include: health,info
+        include: health,info,prometheus
 
 springdoc:
   api-docs:
